@@ -19,6 +19,10 @@ export default function Settings({ settings, store, run }) {
         if (!Number.isInteger(v) || v < min || v > max) throw new Error(`${k.replace(/_/g, ' ')} must be between ${min} and ${max}`);
         clean[k] = v;
       }
+      if (!['light', 'dark'].includes(f.theme_mode)) throw new Error('Choose light or dark mode');
+      if (!/^#[0-9a-fA-F]{6}$/.test(f.theme_color)) throw new Error('Choose a valid accent color');
+      clean.theme_mode = f.theme_mode;
+      clean.theme_color = f.theme_color;
       await store.saveSettings(clean);
     }, 'Settings saved.');
   };
@@ -39,6 +43,15 @@ export default function Settings({ settings, store, run }) {
           </Field>
           <Field label="Default supplier lead time (days)" hint="Used when a medicine has no lead time set">
             <input type="number" value={f.default_lead_time_days} onChange={set('default_lead_time_days')} />
+          </Field>
+          <Field label="Color mode">
+            <select value={f.theme_mode} onChange={set('theme_mode')}>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </Field>
+          <Field label="Accent color" hint="Used for buttons, navigation, and links">
+            <input type="color" value={f.theme_color} onChange={set('theme_color')} />
           </Field>
         </div>
         <button className="primary">Save settings</button>

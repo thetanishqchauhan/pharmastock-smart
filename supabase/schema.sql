@@ -23,8 +23,12 @@ create table if not exists settings (
   expiry_window_days int not null default 90 check (expiry_window_days between 1 and 730),
   lookback_days int not null default 30 check (lookback_days between 1 and 365),
   cover_days int not null default 15 check (cover_days between 0 and 180),
-  default_lead_time_days int not null default 3 check (default_lead_time_days between 0 and 90)
+  default_lead_time_days int not null default 3 check (default_lead_time_days between 0 and 90),
+  theme_mode text not null default 'light' check (theme_mode in ('light', 'dark')),
+  theme_color text not null default '#0f766e' check (theme_color ~ '^#[0-9A-Fa-f]{6}$')
 );
+alter table settings add column if not exists theme_mode text not null default 'light' check (theme_mode in ('light', 'dark'));
+alter table settings add column if not exists theme_color text not null default '#0f766e' check (theme_color ~ '^#[0-9A-Fa-f]{6}$');
 
 -- ---------- Inventory ----------
 create table if not exists medicines (
@@ -115,18 +119,23 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from pharmacy_members where pharmacy_id = p and user_id = auth.uid());
 $$;
 
-create or replace function create_pharmacy(p_name text) returns uuid
+drop function if exists create_pharmacy(text);
+create or replace function create_pharmacy(
+  p_name text,
+  p_theme_mode text default 'light',
+  p_theme_color text default '#0f766e'
+) returns uuid
 language plpgsql security definer set search_path = public as $$
 declare v_id uuid;
 begin
   if auth.uid() is null then raise exception 'Not signed in'; end if;
   insert into pharmacies (name) values (p_name) returning id into v_id;
   insert into pharmacy_members (pharmacy_id, user_id, role) values (v_id, auth.uid(), 'owner');
-  insert into settings (pharmacy_id) values (v_id);
+  insert into settings (pharmacy_id, theme_mode, theme_color) values (v_id, p_theme_mode, p_theme_color);
   return v_id;
 end $$;
-revoke all on function create_pharmacy(text) from public, anon;
-grant execute on function create_pharmacy(text) to authenticated;
+revoke all on function create_pharmacy(text, text, text) from public, anon;
+grant execute on function create_pharmacy(text, text, text) to authenticated;
 
 alter table pharmacies enable row level security;
 alter table pharmacy_members enable row level security;

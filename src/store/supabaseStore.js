@@ -43,8 +43,14 @@ export function createSupabaseStore(url, anonKey) {
       pharmacyId = rows[0].pharmacies.id;
       return { ...rows[0].pharmacies, role: rows[0].role };
     },
-    async createPharmacy(name) {
-      pharmacyId = check(await sb.rpc('create_pharmacy', { p_name: name }));
+    async createPharmacy(name, appearance = DEFAULT_SETTINGS) {
+      pharmacyId = check(
+        await sb.rpc('create_pharmacy', {
+          p_name: name,
+          p_theme_mode: appearance.theme_mode,
+          p_theme_color: appearance.theme_color,
+        }),
+      );
     },
 
     async load() {
@@ -72,11 +78,19 @@ export function createSupabaseStore(url, anonKey) {
         check(await sb.from('stock_movements').insert(withPharmacy(rows.slice(i, i + PAGE))));
       }
     },
-    async saveSettings({ expiry_window_days, lookback_days, cover_days, default_lead_time_days }) {
+    async saveSettings({ expiry_window_days, lookback_days, cover_days, default_lead_time_days, theme_mode, theme_color }) {
       check(
         await sb
           .from('settings')
-          .upsert({ pharmacy_id: pharmacyId, expiry_window_days, lookback_days, cover_days, default_lead_time_days }),
+          .upsert({
+            pharmacy_id: pharmacyId,
+            expiry_window_days,
+            lookback_days,
+            cover_days,
+            default_lead_time_days,
+            theme_mode,
+            theme_color,
+          }),
       );
     },
   };

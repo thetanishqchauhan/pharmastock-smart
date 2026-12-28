@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { store } from '../store/index.js';
 import { Field } from '../components/ui.jsx';
+import { DEFAULT_SETTINGS } from '../lib/inventory.js';
 
 export function Login() {
   const [email, setEmail] = useState('');
@@ -45,11 +46,13 @@ export function Login() {
 
 export function CreatePharmacy({ onDone }) {
   const [name, setName] = useState('');
+  const [themeMode, setThemeMode] = useState(DEFAULT_SETTINGS.theme_mode);
+  const [themeColor, setThemeColor] = useState(DEFAULT_SETTINGS.theme_color);
   const [msg, setMsg] = useState('');
   const submit = async (e) => {
     e.preventDefault();
     try {
-      await store.createPharmacy(name.trim());
+      await store.createPharmacy(name.trim(), { theme_mode: themeMode, theme_color: themeColor });
       await onDone();
     } catch (err) {
       setMsg(err.message);
@@ -60,6 +63,16 @@ export function CreatePharmacy({ onDone }) {
       <form className="panel auth" onSubmit={submit}>
         <h1>Set up your pharmacy</h1>
         <Field label="Pharmacy name"><input value={name} onChange={(e) => setName(e.target.value)} required /></Field>
+        <h2>Choose your appearance</h2>
+        <Field label="Color mode">
+          <select value={themeMode} onChange={(e) => setThemeMode(e.target.value)}>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </Field>
+        <Field label="Accent color" hint="Used for buttons, navigation, and links">
+          <input type="color" value={themeColor} onChange={(e) => setThemeColor(e.target.value)} />
+        </Field>
         {msg && <div className="alert danger">{msg}</div>}
         <button className="primary">Create</button>{' '}
         <button type="button" onClick={() => store.signOut()}>Sign out</button>

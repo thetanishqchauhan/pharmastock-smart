@@ -23,6 +23,7 @@ CSV import and draft reorder lists — **without replacing existing billing soft
 | Search by name, brand, manufacturer or batch | Medicines |
 | Exports: stock by batch, expiry report, purchase list, movement history | Each page |
 | Login, per-pharmacy data separation, append-only ledger | Supabase mode |
+| Light/dark mode and customizable accent color | Initial pharmacy setup, Settings |
 
 ### Smart logic (from the blueprint, unit tested)
 - **Stock balance** = sum of all stock movements per batch (ledger). Expired batches are excluded from "available".
@@ -57,6 +58,9 @@ In demo mode data is kept only in your browser (localStorage). Use **Settings �
 3. Dashboard → **Project Settings → API**: copy the Project URL and the `anon` public key.
 4. Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 5. `npm run dev` → create an account → name your pharmacy.
+
+If you already ran the schema, run the updated `supabase/schema.sql` again to add appearance settings and update the
+pharmacy setup function. Existing pharmacy settings default to light mode and the teal accent.
 
 What the database enforces:
 - **Row Level Security** — users only see data of pharmacies they belong to.

@@ -52,6 +52,21 @@ export default function App() {
   }, [session, reload]);
 
   const settings = { ...DEFAULT_SETTINGS, ...(data?.settings || {}) };
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = settings.theme_mode === 'dark' ? 'dark' : 'light';
+    const color = /^#[0-9a-fA-F]{6}$/.test(settings.theme_color) ? settings.theme_color : DEFAULT_SETTINGS.theme_color;
+    const channels = [1, 3, 5].map((index) => parseInt(color.slice(index, index + 2), 16) / 255);
+    const luminance = channels
+      .map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
+    document.documentElement.style.setProperty(
+      '--primary',
+      color,
+    );
+    document.documentElement.style.setProperty('--primary-contrast', luminance > 0.179 ? '#111827' : '#fff');
+  }, [settings.theme_mode, settings.theme_color]);
+
   const inventory = useMemo(
     () => (data?.pharmacy ? buildInventory({ ...data, settings }, today) : []),
     [data, today],

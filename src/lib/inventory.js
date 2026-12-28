@@ -18,6 +18,8 @@ export const DEFAULT_SETTINGS = {
   lookback_days: 30,
   cover_days: 15,
   default_lead_time_days: 3,
+  theme_mode: 'light',
+  theme_color: '#0f766e',
 };
 
 export function validateMovement(mv) {
