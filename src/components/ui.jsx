@@ -14,13 +14,21 @@ export function Field({ label, children, hint }) {
   );
 }
 
-export function Card({ title, value, sub, tone = '', onClick }) {
-  return (
-    <div className={`card ${tone} ${onClick ? 'clickable' : ''}`} onClick={onClick}>
-      <div className="card-title">{title}</div>
+export function Card({ title, value, sub, tone = '', onClick, icon }) {
+  const body = (
+    <>
+      <div className="card-top">
+        <span className="card-title">{title}</span>
+        {icon && <span className="card-icon">{icon}</span>}
+      </div>
       <div className="card-value">{value}</div>
       {sub && <div className="card-sub">{sub}</div>}
-    </div>
+    </>
+  );
+  return onClick ? (
+    <button type="button" className={`card ${tone} clickable`} onClick={onClick}>{body}</button>
+  ) : (
+    <div className={`card ${tone}`}>{body}</div>
   );
 }
 

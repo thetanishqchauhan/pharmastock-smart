@@ -23,7 +23,9 @@ CSV import and draft reorder lists — **without replacing existing billing soft
 | Search by name, brand, manufacturer or batch | Medicines |
 | Exports: stock by batch, expiry report, purchase list, movement history | Each page |
 | Login, per-pharmacy data separation, append-only ledger | Supabase mode |
-| Light/dark mode and customizable accent color | Initial pharmacy setup, Settings |
+| Forgot password — emailed reset link, then set a new password | Sign-in screen (Supabase mode) |
+| Light/dark mode and curated accent colors (plus custom), applied instantly | Initial pharmacy setup, Settings, top bar |
+| Responsive layout: full sidebar on desktop, collapsible icon-only sidebar, slide-out menu on mobile | Everywhere |
 
 ### Smart logic (from the blueprint, unit tested)
 - **Stock balance** = sum of all stock movements per batch (ledger). Expired batches are excluded from "available".
@@ -46,7 +48,7 @@ Requires [Node.js 18+](https://nodejs.org).
 ```bash
 npm install
 npm run dev        # open http://localhost:5173
-npm test           # unit tests for inventory + import logic
+npm test           # unit tests for inventory, import and auth-link logic
 ```
 
 In demo mode data is kept only in your browser (localStorage). Use **Settings → Load fictional sample data** to explore.
@@ -61,6 +63,20 @@ In demo mode data is kept only in your browser (localStorage). Use **Settings �
 
 If you already ran the schema, run the updated `supabase/schema.sql` again to add appearance settings and update the
 pharmacy setup function. Existing pharmacy settings default to light mode and the teal accent.
+
+### Password reset emails
+
+"Forgot password?" uses Supabase's built-in reset email. Supabase only sends it to registered addresses, and the app
+shows the same message either way so it never reveals whether an email has an account. To make the link work:
+
+1. Supabase Dashboard → **Authentication → URL Configuration**: set **Site URL** to your deployed app URL
+   (including `/pharmastock-smart/`) and add every URL you use under **Redirect URLs**, for example
+   `http://localhost:5173/pharmastock-smart/` and your deployed URL.
+2. Optional: **Authentication → Email Templates → Reset Password** to customise the email.
+3. Supabase's built-in email sender is rate-limited and meant for testing. Before real users, set up custom SMTP under
+   **Project Settings → Authentication → SMTP Settings**.
+
+The link opens the app on a "Set a new password" screen. Expired or reused links show a message asking for a new one.
 
 What the database enforces:
 - **Row Level Security** — users only see data of pharmacies they belong to.

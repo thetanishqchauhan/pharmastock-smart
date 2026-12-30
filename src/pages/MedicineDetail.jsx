@@ -66,7 +66,7 @@ export default function MedicineDetail({ inventory, medicineId, store, run, toda
       {row.batches.length === 0 ? (
         <Empty>No batches yet — use Stock in.</Empty>
       ) : (
-        <table>
+        <div className="table-wrap"><table>
           <thead>
             <tr><th>Batch</th><th>Expiry</th><th>Status</th><th className="num">Qty</th><th className="num">Purchase price</th><th className="num">Cost exposure</th></tr>
           </thead>
@@ -82,7 +82,7 @@ export default function MedicineDetail({ inventory, medicineId, store, run, toda
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
 
       <h2>Movement history</h2>
@@ -96,7 +96,7 @@ export function MovementTable({ movements, batches, medicineLabel }) {
   const list = [...movements].sort((a, b) => String(b.occurred_at).localeCompare(String(a.occurred_at)));
   if (!list.length) return <Empty>No stock movements recorded.</Empty>;
   return (
-    <table>
+    <div className="table-wrap"><table>
       <thead>
         <tr><th>Date</th>{medicineLabel && <th>Medicine</th>}<th>Batch</th><th>Type</th><th className="num">Qty</th><th>Reason / reference</th></tr>
       </thead>
@@ -112,7 +112,7 @@ export function MovementTable({ movements, batches, medicineLabel }) {
           </tr>
         ))}
       </tbody>
-    </table>
+    </table></div>
   );
 }
 

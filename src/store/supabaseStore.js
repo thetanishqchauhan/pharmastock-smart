@@ -1,9 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 import { DEFAULT_SETTINGS } from '../lib/inventory.js';
+import { readAuthRedirect } from '../lib/authUrl.js';
 
 const PAGE = 1000;
+const appUrl = () => `${window.location.origin}${window.location.pathname}`;
 
 export function createSupabaseStore(url, anonKey) {
+  // Read before the client consumes the tokens from the URL.
+  const authRedirect = readAuthRedirect(window.location);
   const sb = createClient(url, anonKey);
   let pharmacyId = null;
 
@@ -26,12 +30,20 @@ export function createSupabaseStore(url, anonKey) {
     mode: 'supabase',
     newId: () => crypto.randomUUID(),
     auth: sb.auth,
+    authRedirect,
 
     async signIn(email, password) {
       check(await sb.auth.signInWithPassword({ email, password }));
     },
     async signUp(email, password) {
-      return check(await sb.auth.signUp({ email, password }));
+      return check(await sb.auth.signUp({ email, password, options: { emailRedirectTo: appUrl() } }));
+    },
+    // Supabase only emails registered addresses and returns the same response either way.
+    async requestPasswordReset(email) {
+      check(await sb.auth.resetPasswordForEmail(email, { redirectTo: appUrl() }));
+    },
+    async updatePassword(password) {
+      check(await sb.auth.updateUser({ password }));
     },
     async signOut() {
       await sb.auth.signOut();

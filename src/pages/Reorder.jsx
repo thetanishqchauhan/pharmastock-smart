@@ -41,7 +41,7 @@ export default function Reorder({ inventory, settings, openMedicine, today }) {
         <Empty>No products are at or below their reorder point.</Empty>
       ) : (
         <>
-          <table>
+          <div className="table-wrap"><table>
             <thead>
               <tr>
                 <th></th><th>Medicine</th><th className="num">Stock</th><th className="num">Avg/day</th><th className="num">Days left</th>
@@ -65,7 +65,7 @@ export default function Reorder({ inventory, settings, openMedicine, today }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
           <p>Selected: <b>{selected.length}</b> items · estimated cost <b>{inr(estCost)}</b> (based on last purchase price)</p>
         </>
       )}

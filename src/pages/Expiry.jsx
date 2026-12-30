@@ -45,7 +45,7 @@ export default function Expiry({ inventory, settings, openMedicine }) {
       {rows.length === 0 ? (
         <Empty>No stock expiring in this window.</Empty>
       ) : (
-        <table>
+        <div className="table-wrap"><table>
           <thead>
             <tr><th>Medicine</th><th>Batch</th><th>Expiry</th><th>Status</th><th className="num">Days</th><th className="num">Qty</th><th className="num">Exposure</th></tr>
           </thead>
@@ -62,7 +62,7 @@ export default function Expiry({ inventory, settings, openMedicine }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
       <p className="note">Exposure = quantity × purchase price. It is not a guaranteed loss — stock may still sell or be returnable under supplier terms.</p>
     </>

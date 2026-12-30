@@ -120,7 +120,7 @@ export default function Medicines({ inventory, data, store, run, openMedicine })
       {rows.length === 0 ? (
         <Empty>No medicines found.</Empty>
       ) : (
-        <table>
+        <div className="table-wrap"><table>
           <thead>
             <tr>
               <th>Medicine</th>
@@ -147,7 +147,7 @@ export default function Medicines({ inventory, data, store, run, openMedicine })
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </>
   );
