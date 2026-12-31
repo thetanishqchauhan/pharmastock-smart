@@ -6,7 +6,7 @@ CSV import and draft reorder lists — **without replacing existing billing soft
 > Built from the *Smart Pharmacy Inventory Management System — Startup Blueprint* (Stage 1 MVP + FEFO guidance and
 > expiry-cost exposure from Stage 2). All sample data is fictional.
 
-## Features (Version 1)
+## Features (Version 2)
 
 | Blueprint feature | Where |
 |---|---|
